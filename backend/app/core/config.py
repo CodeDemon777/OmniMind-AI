@@ -45,6 +45,18 @@ class Settings(BaseSettings):
     csrf_cookie_name: str = "omnimind_csrf"
     csrf_header_name: str = "X-CSRF-Token"
 
+    # LLM Provider Gateway
+    default_llm_provider: str = "simulator"
+    default_llm_model: str = "omnimind-sim-v1"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_default_model: str = "qwen2.5:3b"
+    hf_api_token: str = ""
+    hf_default_model: str = "Qwen/Qwen2.5-7B-Instruct"
+    optional_api_base_url: str = ""
+    optional_api_key: str = ""
+    optional_api_model: str = ""
+    llm_request_timeout_seconds: float = 60.0
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

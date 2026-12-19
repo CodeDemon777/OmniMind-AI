@@ -10,6 +10,14 @@ import type {
   User,
   Workspace,
 } from "@/types/auth";
+import type {
+  ChatMessageItem,
+  Conversation,
+  ConversationDetail,
+  ModelInfo,
+  ProviderStatus,
+  UsageSummary,
+} from "@/types/chat";
 import type { ReadinessResponse } from "@/types/health";
 
 export const API_DOCS_URL =
@@ -201,3 +209,114 @@ export const workspaceApi = {
       body: JSON.stringify(payload),
     }),
 };
+
+export const modelsApi = {
+  listProviders: () => apiFetch<ProviderStatus[]>("/api/v1/models/providers"),
+  listModels: () => apiFetch<ModelInfo[]>("/api/v1/models"),
+};
+
+export const chatApi = {
+  listConversations: (workspaceId: string) =>
+    apiFetch<Conversation[]>(
+      `/api/v1/chat/conversations?workspace_id=${encodeURIComponent(workspaceId)}`
+    ),
+  createConversation: (payload: {
+    workspace_id: string;
+    title?: string;
+    provider?: string;
+    model?: string;
+    system_prompt?: string;
+  }) =>
+    apiFetch<Conversation>("/api/v1/chat/conversations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getConversation: (conversationId: string) =>
+    apiFetch<ConversationDetail>(`/api/v1/chat/conversations/${conversationId}`),
+  updateConversation: (
+    conversationId: string,
+    payload: { title?: string; provider?: string; model?: string; system_prompt?: string }
+  ) =>
+    apiFetch<Conversation>(`/api/v1/chat/conversations/${conversationId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteConversation: (conversationId: string) =>
+    apiFetch<void>(`/api/v1/chat/conversations/${conversationId}`, {
+      method: "DELETE",
+    }),
+  getUsage: (workspaceId: string) =>
+    apiFetch<UsageSummary>(
+      `/api/v1/chat/usage?workspace_id=${encodeURIComponent(workspaceId)}`
+    ),
+};
+
+export interface StreamHandlers {
+  onMeta?: (payload: {
+    conversation_id: string;
+    title: string;
+    provider: string;
+    model: string;
+    user_message: ChatMessageItem;
+  }) => void;
+  onDelta?: (text: string) => void;
+  onDone?: (assistantMessage: ChatMessageItem) => void;
+  onError?: (message: string) => void;
+}
+
+export async function streamChatMessage(
+  conversationId: string,
+  payload: { content: string; provider?: string; model?: string; temperature?: number },
+  handlers: StreamHandlers,
+  signal?: AbortSignal
+): Promise<void> {
+  const csrf = getCsrfToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "text/event-stream",
+  };
+  if (csrf) headers["X-CSRF-Token"] = csrf;
+
+  const response = await fetch(`/api/v1/chat/conversations/${conversationId}/stream`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  if (!response.ok || !response.body) {
+    throw new ApiError(await parseErrorMessage(response), response.status);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop() || "";
+
+    for (const block of blocks) {
+      let eventName = "";
+      let dataRaw = "";
+      for (const line of block.split("\n")) {
+        if (line.startsWith("event: ")) {
+          eventName = line.slice(7).trim();
+        } else if (line.startsWith("data: ")) {
+          dataRaw += line.slice(6).trim();
+        }
+      }
+      if (!eventName || !dataRaw) continue;
+      const data = JSON.parse(dataRaw);
+      if (eventName === "meta") handlers.onMeta?.(data);
+      else if (eventName === "delta") handlers.onDelta?.(data.content || "");
+      else if (eventName === "done") handlers.onDone?.(data.assistant_message);
+      else if (eventName === "error") handlers.onError?.(data.detail || "Stream error");
+    }
+  }
+}
