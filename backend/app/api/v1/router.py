@@ -10,6 +10,7 @@ from app.modules.llm.router import router as models_router
 from app.modules.multimodal.router import router as multimodal_router
 from app.modules.organizations.router import router as org_router
 from app.modules.prompts.router import router as prompts_router
+from app.modules.training.router import router as training_router
 from app.modules.workflows.router import router as workflows_router
 from app.modules.workspaces.router import router as workspace_router
 
@@ -27,3 +28,4 @@ api_router.include_router(agents_router)
 api_router.include_router(workflows_router)
 api_router.include_router(datasets_router)
 api_router.include_router(multimodal_router)
+api_router.include_router(training_router)

@@ -37,7 +37,7 @@ const navItems: NavItem[] = [
   { label: "Workflows", phase: "P7", href: "/workflows", icon: GitBranch },
   { label: "Datasets", phase: "P8", href: "/datasets", icon: Database },
   { label: "Multimodal AI", phase: "P9", href: "/multimodal", icon: Sparkles },
-  { label: "Model Lab", phase: "P10", icon: FlaskConical },
+  { label: "Model Lab", phase: "P10", href: "/models", icon: FlaskConical },
   { label: "Evaluations", phase: "P11", icon: LineChart },
   { label: "Monitoring", phase: "P11", icon: Activity },
 ];
@@ -126,10 +126,10 @@ export function Sidebar() {
         <div className="rounded-xl border border-borderSubtle bg-canvas/70 p-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-slate-300">Milestone</span>
-            <span className="font-mono text-blue-400">09 / 12</span>
+            <span className="font-mono text-blue-400">10 / 12</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-            <div className="h-full w-[75%] rounded-full bg-accent" />
+            <div className="h-full w-[83.3%] rounded-full bg-accent" />
           </div>
           <p className="mt-2 truncate text-[11px] text-slate-400">
             {activeOrg ? `${activeOrg.name}${activeWorkspace ? ` / ${activeWorkspace.name}` : ""}` : "Auth & Multi-Tenancy"}

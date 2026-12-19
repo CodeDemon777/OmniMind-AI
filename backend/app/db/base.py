@@ -17,6 +17,7 @@ from app.modules.knowledge.models import (
 from app.modules.multimodal.models import MultimodalJob
 from app.modules.organizations.models import Organization, OrganizationMember
 from app.modules.prompts.models import PromptTemplate, PromptTestRun, PromptVersion
+from app.modules.training.models import RegisteredModel, TrainingJob
 from app.modules.workflows.models import (
     ApprovalRequest,
     Workflow,
@@ -59,4 +60,6 @@ __all__ = [
     "ApprovalRequest",
     "Dataset",
     "MultimodalJob",
+    "TrainingJob",
+    "RegisteredModel",
 ]
