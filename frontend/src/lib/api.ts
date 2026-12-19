@@ -18,6 +18,12 @@ import type {
   ProviderStatus,
   UsageSummary,
 } from "@/types/chat";
+import type {
+  DocumentDetail,
+  DocumentItem,
+  KnowledgeQueryResponse,
+  KnowledgeSearchResponse,
+} from "@/types/knowledge";
 import type { ReadinessResponse } from "@/types/health";
 
 export const API_DOCS_URL =
@@ -249,6 +255,54 @@ export const chatApi = {
     apiFetch<UsageSummary>(
       `/api/v1/chat/usage?workspace_id=${encodeURIComponent(workspaceId)}`
     ),
+};
+
+export const knowledgeApi = {
+  listDocuments: (workspaceId: string) =>
+    apiFetch<DocumentItem[]>(
+      `/api/v1/documents?workspace_id=${encodeURIComponent(workspaceId)}`
+    ),
+  getDocument: (documentId: string) =>
+    apiFetch<DocumentDetail>(`/api/v1/documents/${documentId}`),
+  uploadDocument: async (workspaceId: string, file: File, title?: string) => {
+    const formData = new FormData();
+    formData.append("workspace_id", workspaceId);
+    if (title?.trim()) formData.append("title", title.trim());
+    formData.append("file", file);
+
+    const csrf = getCsrfToken();
+    const headers: Record<string, string> = {};
+    if (csrf) headers["X-CSRF-Token"] = csrf;
+
+    const response = await fetch("/api/v1/documents", {
+      method: "POST",
+      credentials: "include",
+      headers,
+      body: formData,
+    });
+    if (!response.ok) {
+      throw new ApiError(await parseErrorMessage(response), response.status);
+    }
+    return (await response.json()) as DocumentItem;
+  },
+  deleteDocument: (documentId: string) =>
+    apiFetch<void>(`/api/v1/documents/${documentId}`, { method: "DELETE" }),
+  search: (payload: { workspace_id: string; query: string; top_k?: number }) =>
+    apiFetch<KnowledgeSearchResponse>("/api/v1/knowledge/search", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  query: (payload: {
+    workspace_id: string;
+    question: string;
+    top_k?: number;
+    provider?: string;
+    model?: string;
+  }) =>
+    apiFetch<KnowledgeQueryResponse>("/api/v1/knowledge/query", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };
 
 export interface StreamHandlers {

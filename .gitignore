@@ -51,9 +51,10 @@ ai/model_cards/*
 mlruns/
 mlartifacts/
 
-# Docker / Local volumes
+# Docker / Local volumes & uploads
 postgres_data/
 redis_data/
+backend/data/
 
 # IDE & OS
 .vscode/

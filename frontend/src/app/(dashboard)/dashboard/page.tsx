@@ -24,9 +24,9 @@ import type { ReadinessResponse } from "@/types/health";
 const milestones = [
   { num: "01", title: "Foundation", desc: "FastAPI, Next.js, PostgreSQL, Redis", status: "done" },
   { num: "02", title: "Authentication", desc: "JWT, Argon2, RBAC, workspaces", status: "done" },
-  { num: "03", title: "AI Chat", desc: "LLM gateway, history, streaming", status: "active" },
-  { num: "04", title: "Knowledge & RAG", desc: "PDF ingestion, embeddings, citations", status: "next" },
-  { num: "05", title: "Prompt Studio", desc: "Templates, variables, versions", status: "planned" },
+  { num: "03", title: "AI Chat", desc: "LLM gateway, history, streaming", status: "done" },
+  { num: "04", title: "Knowledge & RAG", desc: "PDF ingestion, embeddings, citations", status: "active" },
+  { num: "05", title: "Prompt Studio", desc: "Templates, variables, versions", status: "next" },
   { num: "06", title: "Agent Studio", desc: "LangGraph, tools, human approvals", status: "planned" },
   { num: "07", title: "Workflows", desc: "Multi-step task automation", status: "planned" },
   { num: "08", title: "Dataset Intelligence", desc: "CSV profiling, charts, insights", status: "planned" },

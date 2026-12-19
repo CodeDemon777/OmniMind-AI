@@ -31,7 +31,7 @@ const navItems: NavItem[] = [
   { label: "Dashboard", phase: "P1", href: "/dashboard", icon: LayoutDashboard },
   { label: "Settings & RBAC", phase: "P2", href: "/settings", icon: Settings },
   { label: "AI Chat", phase: "P3", href: "/chat", icon: MessageSquare },
-  { label: "Knowledge & RAG", phase: "P4", icon: FileText },
+  { label: "Knowledge & RAG", phase: "P4", href: "/knowledge", icon: FileText },
   { label: "Prompt Studio", phase: "P5", icon: Sparkles },
   { label: "Agent Studio", phase: "P6", icon: Bot },
   { label: "Workflows", phase: "P7", icon: GitBranch },
@@ -125,10 +125,10 @@ export function Sidebar() {
         <div className="rounded-xl border border-borderSubtle bg-canvas/70 p-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-slate-300">Milestone</span>
-            <span className="font-mono text-blue-400">03 / 12</span>
+            <span className="font-mono text-blue-400">04 / 12</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-            <div className="h-full w-[25%] rounded-full bg-accent" />
+            <div className="h-full w-[33.3%] rounded-full bg-accent" />
           </div>
           <p className="mt-2 truncate text-[11px] text-slate-400">
             {activeOrg ? `${activeOrg.name}${activeWorkspace ? ` / ${activeWorkspace.name}` : ""}` : "Auth & Multi-Tenancy"}

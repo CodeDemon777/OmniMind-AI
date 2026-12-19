@@ -4,6 +4,14 @@ from app.db.session import Base
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import APIKey, RefreshToken, User
 from app.modules.chat.models import Conversation, LLMUsageLog, Message
+from app.modules.knowledge.models import (
+    Document,
+    DocumentChunk,
+    DocumentPermission,
+    DocumentVersion,
+    IngestionJob,
+    MessageSource,
+)
 from app.modules.organizations.models import Organization, OrganizationMember
 from app.modules.workspaces.models import Workspace, WorkspaceMember
 
@@ -20,4 +28,10 @@ __all__ = [
     "Conversation",
     "Message",
     "LLMUsageLog",
+    "Document",
+    "DocumentVersion",
+    "DocumentChunk",
+    "IngestionJob",
+    "DocumentPermission",
+    "MessageSource",
 ]

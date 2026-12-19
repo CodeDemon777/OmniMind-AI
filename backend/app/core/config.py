@@ -57,6 +57,17 @@ class Settings(BaseSettings):
     optional_api_model: str = ""
     llm_request_timeout_seconds: float = 60.0
 
+    # Knowledge & RAG
+    upload_dir: str = "data/uploads"
+    max_upload_size_mb: int = 15
+    embedding_provider: str = "auto"  # auto | local_hash | ollama | sentence_transformers
+    embedding_dim: int = 384
+    ollama_embedding_model: str = "nomic-embed-text"
+    sentence_transformer_model: str = "BAAI/bge-small-en-v1.5"
+    rag_chunk_size: int = 800
+    rag_chunk_overlap: int = 120
+    rag_top_k: int = 5
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
