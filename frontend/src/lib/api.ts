@@ -44,6 +44,11 @@ import type {
   WorkflowRun,
   WorkflowTemplateInfo,
 } from "@/types/workflows";
+import type {
+  AskDatasetResponse,
+  DatasetDetail,
+  DatasetItem,
+} from "@/types/datasets";
 import type { ReadinessResponse } from "@/types/health";
 
 export const API_DOCS_URL =
@@ -462,6 +467,50 @@ export const workflowsApi = {
       method: "POST",
       body: JSON.stringify({ approved, note }),
     }),
+};
+
+export const datasetsApi = {
+  list: (workspaceId: string) =>
+    apiFetch<DatasetItem[]>(
+      `/api/v1/datasets?workspace_id=${encodeURIComponent(workspaceId)}`
+    ),
+  get: (datasetId: string) => apiFetch<DatasetDetail>(`/api/v1/datasets/${datasetId}`),
+  upload: async (workspaceId: string, file: File, name?: string) => {
+    const formData = new FormData();
+    formData.append("workspace_id", workspaceId);
+    if (name?.trim()) formData.append("name", name.trim());
+    formData.append("file", file);
+
+    const csrf = getCsrfToken();
+    const headers: Record<string, string> = {};
+    if (csrf) headers["X-CSRF-Token"] = csrf;
+
+    const response = await fetch("/api/v1/datasets", {
+      method: "POST",
+      credentials: "include",
+      headers,
+      body: formData,
+    });
+    if (!response.ok) {
+      throw new ApiError(await parseErrorMessage(response), response.status);
+    }
+    return (await response.json()) as DatasetDetail;
+  },
+  clean: (
+    datasetId: string,
+    payload: { drop_duplicates: boolean; fill_missing: "none" | "mean_mode" | "drop_rows" }
+  ) =>
+    apiFetch<DatasetDetail>(`/api/v1/datasets/${datasetId}/clean`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  ask: (datasetId: string, question: string) =>
+    apiFetch<AskDatasetResponse>(`/api/v1/datasets/${datasetId}/ask`, {
+      method: "POST",
+      body: JSON.stringify({ question }),
+    }),
+  delete: (datasetId: string) =>
+    apiFetch<void>(`/api/v1/datasets/${datasetId}`, { method: "DELETE" }),
 };
 
 export interface StreamHandlers {

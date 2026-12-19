@@ -5,6 +5,7 @@ from app.modules.agents.models import Agent, AgentRun
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import APIKey, RefreshToken, User
 from app.modules.chat.models import Conversation, LLMUsageLog, Message
+from app.modules.datasets.models import Dataset
 from app.modules.knowledge.models import (
     Document,
     DocumentChunk,
@@ -55,4 +56,5 @@ __all__ = [
     "WorkflowRun",
     "WorkflowStep",
     "ApprovalRequest",
+    "Dataset",
 ]
