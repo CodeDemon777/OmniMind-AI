@@ -42,6 +42,7 @@ ai/datasets/*
 !ai/datasets/.gitkeep
 ai/model_cards/*
 !ai/model_cards/.gitkeep
+!ai/model_cards/TEMPLATE.md
 *.pt
 *.pth
 *.bin

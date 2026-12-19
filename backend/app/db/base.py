@@ -6,6 +6,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.auth.models import APIKey, RefreshToken, User
 from app.modules.chat.models import Conversation, LLMUsageLog, Message
 from app.modules.datasets.models import Dataset
+from app.modules.evaluations.models import EvaluationRun
 from app.modules.knowledge.models import (
     Document,
     DocumentChunk,
@@ -62,4 +63,5 @@ __all__ = [
     "MultimodalJob",
     "TrainingJob",
     "RegisteredModel",
+    "EvaluationRun",
 ]

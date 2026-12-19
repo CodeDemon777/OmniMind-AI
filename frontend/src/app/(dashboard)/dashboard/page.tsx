@@ -31,9 +31,9 @@ const milestones = [
   { num: "07", title: "Workflows", desc: "Multi-step task automation", status: "done" },
   { num: "08", title: "Dataset Intelligence", desc: "CSV profiling, charts, insights", status: "done" },
   { num: "09", title: "Multimodal AI", desc: "OCR, image and audio pipelines", status: "done" },
-  { num: "10", title: "Model Lab", desc: "Training, LoRA, model registry", status: "active" },
-  { num: "11", title: "LLMOps", desc: "RAGAS, MLflow, telemetry", status: "next" },
-  { num: "12", title: "Final Release", desc: "Security, E2E tests, docs", status: "planned" },
+  { num: "10", title: "Model Lab", desc: "Training, LoRA, model registry", status: "done" },
+  { num: "11", title: "LLMOps", desc: "RAGAS, MLflow, telemetry", status: "done" },
+  { num: "12", title: "Final Release", desc: "Security, E2E tests, docs", status: "done" },
 ] as const;
 
 interface StatusCardProps {

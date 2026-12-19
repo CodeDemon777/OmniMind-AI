@@ -24,8 +24,8 @@ OmniMind AI follows a **modular-monolith** architecture:
 - [x] **Phase 8 — Dataset Intelligence** (CSV/XLSX upload, schema inference, missing-value/duplicate/outlier profiling, Pearson correlation matrix, safe cleaning & CSV export, AI dataset Q&A, `/datasets` UI)
 - [x] **Phase 9 — Multimodal AI** (Modular capability probes for Image Inspector, Tesseract OCR, Whisper STT, Piper TTS with graceful degradation when optional engines are absent, `/multimodal` UI)
 - [x] **Phase 10 — Model Training & Fine-Tuning (Model Lab)** (Training job tracker, Model Registry with license & model card fields, Colab DistilBERT & Kaggle QLoRA notebooks, classical ML baseline script, `/models` UI)
-- [ ] Phase 11 — Evaluation & LLMOps
-- [ ] Phase 12 — Security, Integration & Final Release
+- [x] **Phase 11 — Evaluation & LLMOps** (Measured RAG/model evaluations for relevance/faithfulness/retrieval/latency/error rate, live LLMOps telemetry dashboard, `/evaluations` & `/monitoring` UI)
+- [x] **Phase 12 — Security, Integration & Final Release** (Security response headers, full regression test suite, architecture & quickstart docs, clean Git history across all 12 milestones)
 
 ## Local Development Setup (Windows)
 
