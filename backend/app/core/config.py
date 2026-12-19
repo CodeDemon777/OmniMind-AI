@@ -68,6 +68,11 @@ class Settings(BaseSettings):
     rag_chunk_overlap: int = 120
     rag_top_k: int = 5
 
+    # Rate Limiting
+    rate_limit_enabled: bool = True
+    auth_rate_limit_requests: int = 30
+    auth_rate_limit_window_seconds: int = 60
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

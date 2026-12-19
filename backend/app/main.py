@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.core.rate_limit import auth_rate_limit_middleware
 from app.db.session import engine
 
 settings = get_settings()
@@ -48,6 +49,8 @@ def create_app() -> FastAPI:
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
         return response
+
+    app.middleware("http")(auth_rate_limit_middleware)
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 
