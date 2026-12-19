@@ -15,7 +15,7 @@ OmniMind AI follows a **modular-monolith** architecture:
 ## Phase Status
 
 - [x] **Phase 1 — Foundation & Environment** (Scaffold, FastAPI, Next.js, Docker PostgreSQL + pgvector, Redis, health endpoints, Pytest, initial Git commit)
-- [ ] Phase 2 — Authentication & Multi-Tenancy
+- [x] **Phase 2 — Authentication & Multi-Tenancy** (Argon2id, JWT access/refresh rotation, HttpOnly cookies + CSRF, Alembic migrations, organizations, workspaces, RBAC, API keys, audit logs, protected Next.js routes)
 - [ ] Phase 3 — LLM Gateway & AI Chat
 - [ ] Phase 4 — Knowledge Intelligence & RAG
 - [ ] Phase 5 — Prompt Engineering Studio

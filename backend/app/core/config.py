@@ -31,6 +31,20 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://localhost:6379/0"
 
+    # Authentication & Security
+    jwt_secret_key: str = "dev-only-insecure-secret-change-in-env-min-32-chars"
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
+    cookie_secure: bool = False
+    cookie_samesite: str = "lax"
+    auth_cookie_domain: str = ""
+
+    access_cookie_name: str = "omnimind_access"
+    refresh_cookie_name: str = "omnimind_refresh"
+    csrf_cookie_name: str = "omnimind_csrf"
+    csrf_header_name: str = "X-CSRF-Token"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

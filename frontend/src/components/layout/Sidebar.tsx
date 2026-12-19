@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   Bot,
@@ -10,21 +12,24 @@ import {
   GitBranch,
   LayoutDashboard,
   LineChart,
+  LogOut,
   MessageSquare,
   Settings,
   Sparkles,
 } from "lucide-react";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
   phase: string;
+  href?: string;
   icon: React.ComponentType<{ className?: string }>;
-  active?: boolean;
 }
 
 const navItems: NavItem[] = [
-  { label: "Dashboard", phase: "P1", icon: LayoutDashboard, active: true },
+  { label: "Dashboard", phase: "P1", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Settings & RBAC", phase: "P2", href: "/settings", icon: Settings },
   { label: "AI Chat", phase: "P3", icon: MessageSquare },
   { label: "Knowledge & RAG", phase: "P4", icon: FileText },
   { label: "Prompt Studio", phase: "P5", icon: Sparkles },
@@ -34,10 +39,18 @@ const navItems: NavItem[] = [
   { label: "Model Lab", phase: "P10", icon: FlaskConical },
   { label: "Evaluations", phase: "P11", icon: LineChart },
   { label: "Monitoring", phase: "P11", icon: Activity },
-  { label: "Settings", phase: "P2", icon: Settings },
 ];
 
 export function Sidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, activeOrg, activeWorkspace, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+  };
+
   return (
     <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-borderSubtle bg-surface/80 backdrop-blur-sm">
       <div className="flex items-center gap-3 border-b border-borderSubtle px-5 py-5">
@@ -60,33 +73,47 @@ export function Sidebar() {
         </p>
         {navItems.map((item) => {
           const Icon = item.icon;
+          const isActive = item.href ? pathname === item.href : false;
+          if (item.href) {
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={cn(
+                  "flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors",
+                  isActive
+                    ? "bg-accent/15 font-medium text-blue-300 ring-1 ring-accent/25"
+                    : "text-slate-300 hover:bg-surfaceHover/60 hover:text-white"
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                </span>
+                <span
+                  className={cn(
+                    "rounded px-1.5 py-0.5 font-mono text-[10px]",
+                    isActive
+                      ? "bg-accent/20 text-blue-300"
+                      : "bg-slate-800 text-slate-400"
+                  )}
+                >
+                  {item.phase}
+                </span>
+              </Link>
+            );
+          }
           return (
             <div
               key={item.label}
-              className={cn(
-                "flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors",
-                item.active
-                  ? "bg-accent/15 font-medium text-blue-300 ring-1 ring-accent/25"
-                  : "cursor-not-allowed text-slate-500 hover:bg-surfaceHover/40"
-              )}
-              title={
-                item.active
-                  ? "Active in Phase 1"
-                  : `Scheduled for ${item.phase.replace("P", "Phase ")}`
-              }
+              className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-500"
+              title={`Scheduled for ${item.phase.replace("P", "Phase ")}`}
             >
               <span className="flex items-center gap-2.5">
                 <Icon className="h-4 w-4" />
                 {item.label}
               </span>
-              <span
-                className={cn(
-                  "rounded px-1.5 py-0.5 font-mono text-[10px]",
-                  item.active
-                    ? "bg-accent/20 text-blue-300"
-                    : "bg-slate-800/80 text-slate-500"
-                )}
-              >
+              <span className="rounded bg-slate-800/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
                 {item.phase}
               </span>
             </div>
@@ -94,19 +121,37 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-borderSubtle p-4">
+      <div className="space-y-3 border-t border-borderSubtle p-4">
         <div className="rounded-xl border border-borderSubtle bg-canvas/70 p-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-slate-300">Milestone</span>
-            <span className="font-mono text-blue-400">01 / 12</span>
+            <span className="font-mono text-blue-400">02 / 12</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-            <div className="h-full w-[8.3%] rounded-full bg-accent" />
+            <div className="h-full w-[16.6%] rounded-full bg-accent" />
           </div>
-          <p className="mt-2 text-[11px] text-slate-400">
-            Foundation &amp; Environment
+          <p className="mt-2 truncate text-[11px] text-slate-400">
+            {activeOrg ? `${activeOrg.name}${activeWorkspace ? ` / ${activeWorkspace.name}` : ""}` : "Auth & Multi-Tenancy"}
           </p>
         </div>
+
+        {user ? (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-borderSubtle bg-canvas/50 px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-slate-100">
+                {user.full_name}
+              </p>
+              <p className="truncate text-[11px] text-slate-400">{user.email}</p>
+            </div>
+            <button
+              onClick={handleLogout}
+              title="Sign out"
+              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
       </div>
     </aside>
   );
