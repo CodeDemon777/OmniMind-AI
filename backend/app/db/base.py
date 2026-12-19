@@ -14,6 +14,7 @@ from app.modules.knowledge.models import (
     IngestionJob,
     MessageSource,
 )
+from app.modules.multimodal.models import MultimodalJob
 from app.modules.organizations.models import Organization, OrganizationMember
 from app.modules.prompts.models import PromptTemplate, PromptTestRun, PromptVersion
 from app.modules.workflows.models import (
@@ -57,4 +58,5 @@ __all__ = [
     "WorkflowStep",
     "ApprovalRequest",
     "Dataset",
+    "MultimodalJob",
 ]

@@ -22,7 +22,7 @@ OmniMind AI follows a **modular-monolith** architecture:
 - [x] **Phase 6 — AI Agent Studio** (Allowlisted safe tools including `pgvector` search & AST calculator, state-graph orchestrator with `max_steps` guardrails, human-in-the-loop approval gate, execution trace logs, `/agents` UI)
 - [x] **Phase 7 — Workflow Automation** (Directed DAG workflow templates, conditional branching, persistent `workflow_steps`, workspace human approval queue with resume-on-approve, report export, `/workflows` UI)
 - [x] **Phase 8 — Dataset Intelligence** (CSV/XLSX upload, schema inference, missing-value/duplicate/outlier profiling, Pearson correlation matrix, safe cleaning & CSV export, AI dataset Q&A, `/datasets` UI)
-- [ ] Phase 9 — Multimodal AI
+- [x] **Phase 9 — Multimodal AI** (Modular capability probes for Image Inspector, Tesseract OCR, Whisper STT, Piper TTS with graceful degradation when optional engines are absent, `/multimodal` UI)
 - [ ] Phase 10 — Model Training & Fine-Tuning
 - [ ] Phase 11 — Evaluation & LLMOps
 - [ ] Phase 12 — Security, Integration & Final Release

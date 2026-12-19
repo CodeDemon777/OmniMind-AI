@@ -7,6 +7,7 @@ from app.modules.chat.router import router as chat_router
 from app.modules.datasets.router import router as datasets_router
 from app.modules.knowledge.router import documents_router, knowledge_router
 from app.modules.llm.router import router as models_router
+from app.modules.multimodal.router import router as multimodal_router
 from app.modules.organizations.router import router as org_router
 from app.modules.prompts.router import router as prompts_router
 from app.modules.workflows.router import router as workflows_router
@@ -25,3 +26,4 @@ api_router.include_router(prompts_router)
 api_router.include_router(agents_router)
 api_router.include_router(workflows_router)
 api_router.include_router(datasets_router)
+api_router.include_router(multimodal_router)
