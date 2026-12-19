@@ -31,6 +31,12 @@ import type {
   PromptTestRun,
   PromptVersion,
 } from "@/types/prompts";
+import type {
+  Agent,
+  AgentDetail,
+  AgentRun,
+  ToolInfo,
+} from "@/types/agents";
 import type { ReadinessResponse } from "@/types/health";
 
 export const API_DOCS_URL =
@@ -383,6 +389,41 @@ export const promptsApi = {
     apiFetch<PromptTestRun>(`/api/v1/prompts/runs/${runId}/score`, {
       method: "PATCH",
       body: JSON.stringify(payload),
+    }),
+};
+
+export const agentsApi = {
+  listTools: () => apiFetch<ToolInfo[]>("/api/v1/agents/tools"),
+  list: (workspaceId: string) =>
+    apiFetch<Agent[]>(`/api/v1/agents?workspace_id=${encodeURIComponent(workspaceId)}`),
+  get: (agentId: string) => apiFetch<AgentDetail>(`/api/v1/agents/${agentId}`),
+  create: (payload: {
+    workspace_id: string;
+    name: string;
+    role_type: string;
+    description?: string;
+    system_instructions: string;
+    provider: string;
+    model: string;
+    allowed_tools: string[];
+    max_steps: number;
+    require_approval: boolean;
+  }) =>
+    apiFetch<Agent>("/api/v1/agents", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  delete: (agentId: string) =>
+    apiFetch<void>(`/api/v1/agents/${agentId}`, { method: "DELETE" }),
+  startRun: (agentId: string, taskInput: string) =>
+    apiFetch<AgentRun>(`/api/v1/agents/${agentId}/runs`, {
+      method: "POST",
+      body: JSON.stringify({ task_input: taskInput }),
+    }),
+  decideApproval: (runId: string, approved: boolean, note?: string) =>
+    apiFetch<AgentRun>(`/api/v1/agents/runs/${runId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ approved, note }),
     }),
 };
 

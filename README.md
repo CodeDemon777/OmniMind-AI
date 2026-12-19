@@ -19,7 +19,7 @@ OmniMind AI follows a **modular-monolith** architecture:
 - [x] **Phase 3 — LLM Gateway & AI Chat** (Pluggable provider adapters: Ollama, Hugging Face Inference, OpenAI-compatible API, Local Dev Simulator; SSE streaming, conversation history, token/latency usage tracking, AI Chat UI)
 - [x] **Phase 4 — Knowledge Intelligence & RAG** (PDF/DOCX/TXT/MD upload & extraction, overlapping chunking, pluggable 384-dim embeddings with `pgvector` HNSW index, hybrid reranking, tenant-isolated search & cited Q&A, `/knowledge` UI)
 - [x] **Phase 5 — Prompt Engineering Studio** (Reusable templates, `{{variable}}` auto-extraction, immutable version history, test playground, side-by-side version comparison, evaluation scoring, `/prompts` UI)
-- [ ] Phase 6 — AI Agent Studio (LangGraph)
+- [x] **Phase 6 — AI Agent Studio** (Allowlisted safe tools including `pgvector` search & AST calculator, state-graph orchestrator with `max_steps` guardrails, human-in-the-loop approval gate, execution trace logs, `/agents` UI)
 - [ ] Phase 7 — Workflow Automation
 - [ ] Phase 8 — Dataset Intelligence
 - [ ] Phase 9 — Multimodal AI

@@ -1,6 +1,7 @@
 """Aggregate ORM metadata import for Alembic migrations."""
 
 from app.db.session import Base
+from app.modules.agents.models import Agent, AgentRun
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import APIKey, RefreshToken, User
 from app.modules.chat.models import Conversation, LLMUsageLog, Message
@@ -38,4 +39,6 @@ __all__ = [
     "PromptTemplate",
     "PromptVersion",
     "PromptTestRun",
+    "Agent",
+    "AgentRun",
 ]
