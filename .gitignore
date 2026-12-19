@@ -40,6 +40,7 @@ frontend/.env.local
 # Local AI / ML artifacts & data
 ai/datasets/*
 !ai/datasets/.gitkeep
+!ai/datasets/sample_instructions.jsonl
 ai/model_cards/*
 !ai/model_cards/.gitkeep
 !ai/model_cards/TEMPLATE.md
