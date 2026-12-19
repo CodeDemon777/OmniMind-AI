@@ -1,0 +1,89 @@
+# OmniMind AI
+
+Enterprise Intelligence & Autonomous AI Platform — built locally with open-source technologies and a ₹0-cost development workflow.
+
+## Architecture
+
+OmniMind AI follows a **modular-monolith** architecture:
+
+- **`frontend/`** — Next.js (App Router, TypeScript, Tailwind CSS) enterprise dashboard
+- **`backend/`** — FastAPI modular API (`/api/v1`), SQLAlchemy 2.0, PostgreSQL + pgvector, Redis
+- **`ai/`** — Training scripts, notebooks (Colab/Kaggle), embeddings, fine-tuning, evaluation, and model cards
+- **`infrastructure/`** — Docker Compose stack (PostgreSQL + pgvector, Redis) and init scripts
+- **`docs/`** — Architecture, API, database, testing, and user documentation
+
+## Phase Status
+
+- [x] **Phase 1 — Foundation & Environment** (Scaffold, FastAPI, Next.js, Docker PostgreSQL + pgvector, Redis, health endpoints, Pytest, initial Git commit)
+- [ ] Phase 2 — Authentication & Multi-Tenancy
+- [ ] Phase 3 — LLM Gateway & AI Chat
+- [ ] Phase 4 — Knowledge Intelligence & RAG
+- [ ] Phase 5 — Prompt Engineering Studio
+- [ ] Phase 6 — AI Agent Studio (LangGraph)
+- [ ] Phase 7 — Workflow Automation
+- [ ] Phase 8 — Dataset Intelligence
+- [ ] Phase 9 — Multimodal AI
+- [ ] Phase 10 — Model Training & Fine-Tuning
+- [ ] Phase 11 — Evaluation & LLMOps
+- [ ] Phase 12 — Security, Integration & Final Release
+
+## Local Development Setup (Windows)
+
+### Prerequisites
+
+- Python 3.12+
+- Node.js 20+ & npm
+- Docker Desktop (running)
+- Git
+
+### 1. Start Infrastructure (PostgreSQL + pgvector & Redis)
+
+```powershell
+docker compose -f infrastructure/docker-compose.yml up -d
+```
+
+> **Note:** Docker PostgreSQL (`pgvector/pgvector:pg16`) is mapped to host port **`5433`** to avoid colliding with any local Windows PostgreSQL service on `5432`. Redis is mapped to host port **`6379`**.
+
+Verify containers:
+
+```powershell
+docker compose -f infrastructure/docker-compose.yml ps
+```
+
+### 2. Configure & Start Backend (FastAPI)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Endpoints:
+- API Docs (Swagger): `http://localhost:8000/docs`
+- Root Info: `http://localhost:8000/`
+- Liveness: `http://localhost:8000/api/v1/health`
+- Readiness (PostgreSQL + pgvector + Redis): `http://localhost:8000/api/v1/health/ready`
+
+### 3. Run Backend Tests
+
+```powershell
+cd backend
+.\.venv\Scripts\pytest -v
+```
+
+### 4. Start Frontend (Next.js)
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## License & Cost Strategy
+
+All core infrastructure and frameworks are free and open-source. Open-weight models (Qwen, Gemma, Llama, SmolLM, BGE, etc.) must be checked for license compatibility before commercial redistribution.

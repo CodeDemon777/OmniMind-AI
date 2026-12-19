@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: omnimind-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-omnimind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-omnimind_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-omnimind_db}
+    ports:
+      # Mapped to 5433 on host to avoid conflict with local PostgreSQL services on 5432
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - omnimind_postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-pgvector.sql:/docker-entrypoint-initdb.d/01-init-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-omnimind} -d ${POSTGRES_DB:-omnimind_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: omnimind-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - omnimind_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  omnimind_postgres_data:
+  omnimind_redis_data:
