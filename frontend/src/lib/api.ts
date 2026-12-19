@@ -24,6 +24,13 @@ import type {
   KnowledgeQueryResponse,
   KnowledgeSearchResponse,
 } from "@/types/knowledge";
+import type {
+  PromptCompareResponse,
+  PromptTemplate,
+  PromptTemplateDetail,
+  PromptTestRun,
+  PromptVersion,
+} from "@/types/prompts";
 import type { ReadinessResponse } from "@/types/health";
 
 export const API_DOCS_URL =
@@ -301,6 +308,80 @@ export const knowledgeApi = {
   }) =>
     apiFetch<KnowledgeQueryResponse>("/api/v1/knowledge/query", {
       method: "POST",
+      body: JSON.stringify(payload),
+    }),
+};
+
+export const promptsApi = {
+  list: (workspaceId: string) =>
+    apiFetch<PromptTemplate[]>(
+      `/api/v1/prompts?workspace_id=${encodeURIComponent(workspaceId)}`
+    ),
+  get: (templateId: string) =>
+    apiFetch<PromptTemplateDetail>(`/api/v1/prompts/${templateId}`),
+  create: (payload: {
+    workspace_id: string;
+    name: string;
+    description?: string;
+    category?: string;
+    system_prompt: string;
+    user_template: string;
+    provider: string;
+    model: string;
+    temperature: number;
+    max_tokens: number;
+    changelog?: string;
+  }) =>
+    apiFetch<PromptTemplateDetail>("/api/v1/prompts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  delete: (templateId: string) =>
+    apiFetch<void>(`/api/v1/prompts/${templateId}`, { method: "DELETE" }),
+  createVersion: (
+    templateId: string,
+    payload: {
+      system_prompt: string;
+      user_template: string;
+      provider: string;
+      model: string;
+      temperature: number;
+      max_tokens: number;
+      changelog?: string;
+    }
+  ) =>
+    apiFetch<PromptVersion>(`/api/v1/prompts/${templateId}/versions`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  test: (
+    templateId: string,
+    payload: {
+      version_id?: string;
+      variables: Record<string, string>;
+      provider?: string;
+      model?: string;
+    }
+  ) =>
+    apiFetch<PromptTestRun>(`/api/v1/prompts/${templateId}/test`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  compare: (
+    templateId: string,
+    payload: {
+      version_a_id: string;
+      version_b_id: string;
+      variables: Record<string, string>;
+    }
+  ) =>
+    apiFetch<PromptCompareResponse>(`/api/v1/prompts/${templateId}/compare`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  scoreRun: (runId: string, payload: { eval_score: number; eval_notes?: string }) =>
+    apiFetch<PromptTestRun>(`/api/v1/prompts/runs/${runId}/score`, {
+      method: "PATCH",
       body: JSON.stringify(payload),
     }),
 };

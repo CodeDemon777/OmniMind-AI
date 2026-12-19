@@ -13,6 +13,7 @@ from app.modules.knowledge.models import (
     MessageSource,
 )
 from app.modules.organizations.models import Organization, OrganizationMember
+from app.modules.prompts.models import PromptTemplate, PromptTestRun, PromptVersion
 from app.modules.workspaces.models import Workspace, WorkspaceMember
 
 __all__ = [
@@ -34,4 +35,7 @@ __all__ = [
     "IngestionJob",
     "DocumentPermission",
     "MessageSource",
+    "PromptTemplate",
+    "PromptVersion",
+    "PromptTestRun",
 ]
