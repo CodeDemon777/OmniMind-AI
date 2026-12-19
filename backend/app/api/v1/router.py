@@ -8,6 +8,7 @@ from app.modules.knowledge.router import documents_router, knowledge_router
 from app.modules.llm.router import router as models_router
 from app.modules.organizations.router import router as org_router
 from app.modules.prompts.router import router as prompts_router
+from app.modules.workflows.router import router as workflows_router
 from app.modules.workspaces.router import router as workspace_router
 
 api_router = APIRouter()
@@ -21,3 +22,4 @@ api_router.include_router(documents_router)
 api_router.include_router(knowledge_router)
 api_router.include_router(prompts_router)
 api_router.include_router(agents_router)
+api_router.include_router(workflows_router)

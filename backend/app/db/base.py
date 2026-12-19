@@ -15,6 +15,14 @@ from app.modules.knowledge.models import (
 )
 from app.modules.organizations.models import Organization, OrganizationMember
 from app.modules.prompts.models import PromptTemplate, PromptTestRun, PromptVersion
+from app.modules.workflows.models import (
+    ApprovalRequest,
+    Workflow,
+    WorkflowEdge,
+    WorkflowNode,
+    WorkflowRun,
+    WorkflowStep,
+)
 from app.modules.workspaces.models import Workspace, WorkspaceMember
 
 __all__ = [
@@ -41,4 +49,10 @@ __all__ = [
     "PromptTestRun",
     "Agent",
     "AgentRun",
+    "Workflow",
+    "WorkflowNode",
+    "WorkflowEdge",
+    "WorkflowRun",
+    "WorkflowStep",
+    "ApprovalRequest",
 ]

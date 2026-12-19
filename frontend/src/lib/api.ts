@@ -37,6 +37,13 @@ import type {
   AgentRun,
   ToolInfo,
 } from "@/types/agents";
+import type {
+  ApprovalRequest,
+  Workflow,
+  WorkflowDetail,
+  WorkflowRun,
+  WorkflowTemplateInfo,
+} from "@/types/workflows";
 import type { ReadinessResponse } from "@/types/health";
 
 export const API_DOCS_URL =
@@ -422,6 +429,36 @@ export const agentsApi = {
     }),
   decideApproval: (runId: string, approved: boolean, note?: string) =>
     apiFetch<AgentRun>(`/api/v1/agents/runs/${runId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ approved, note }),
+    }),
+};
+
+export const workflowsApi = {
+  listTemplates: () => apiFetch<WorkflowTemplateInfo[]>("/api/v1/workflows/templates"),
+  list: (workspaceId: string) =>
+    apiFetch<Workflow[]>(
+      `/api/v1/workflows?workspace_id=${encodeURIComponent(workspaceId)}`
+    ),
+  get: (workflowId: string) => apiFetch<WorkflowDetail>(`/api/v1/workflows/${workflowId}`),
+  createFromTemplate: (workspaceId: string, templateId: string, name?: string) =>
+    apiFetch<WorkflowDetail>("/api/v1/workflows/from-template", {
+      method: "POST",
+      body: JSON.stringify({ workspace_id: workspaceId, template_id: templateId, name }),
+    }),
+  delete: (workflowId: string) =>
+    apiFetch<void>(`/api/v1/workflows/${workflowId}`, { method: "DELETE" }),
+  startRun: (workflowId: string, topic: string) =>
+    apiFetch<WorkflowRun>(`/api/v1/workflows/${workflowId}/runs`, {
+      method: "POST",
+      body: JSON.stringify({ topic }),
+    }),
+  listApprovals: (workspaceId: string) =>
+    apiFetch<ApprovalRequest[]>(
+      `/api/v1/workflows/approvals?workspace_id=${encodeURIComponent(workspaceId)}`
+    ),
+  decideApproval: (approvalId: string, approved: boolean, note?: string) =>
+    apiFetch<ApprovalRequest>(`/api/v1/workflows/approvals/${approvalId}/decide`, {
       method: "POST",
       body: JSON.stringify({ approved, note }),
     }),
