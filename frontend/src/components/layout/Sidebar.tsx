@@ -15,6 +15,7 @@ import {
   LogOut,
   MessageSquare,
   Settings,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -31,6 +32,7 @@ const navItems: NavItem[] = [
   { label: "Dashboard", phase: "P1", href: "/dashboard", icon: LayoutDashboard },
   { label: "Settings & RBAC", phase: "P2", href: "/settings", icon: Settings },
   { label: "AI Chat", phase: "P3", href: "/chat", icon: MessageSquare },
+  { label: "Engine Lab", phase: "CORE", href: "/engine", icon: ShieldCheck },
   { label: "Knowledge & RAG", phase: "P4", href: "/knowledge", icon: FileText },
   { label: "Prompt Studio", phase: "P5", href: "/prompts", icon: Sparkles },
   { label: "Agent Studio", phase: "P6", href: "/agents", icon: Bot },
@@ -39,7 +41,7 @@ const navItems: NavItem[] = [
   { label: "Multimodal AI", phase: "P9", href: "/multimodal", icon: Sparkles },
   { label: "Model Lab", phase: "P10", href: "/models", icon: FlaskConical },
   { label: "Evaluations", phase: "P11", href: "/evaluations", icon: LineChart },
-  { label: "Monitoring", phase: "P11", href: "/monitoring", icon: Activity },
+  { label: "Monitoring", phase: "P12", href: "/monitoring", icon: Activity },
 ];
 
 export function Sidebar() {

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "reason-1",
+    "question": "If a server handles 120 requests per minute, how many requests does it handle in 15 minutes?",
+    "expected_keywords": ["1800"],
+    "reference_context": "120 requests/minute multiplied by 15 minutes equals 1800 requests."
+  },
+  {
+    "id": "reason-2",
+    "question": "A model generates 120 completion tokens in 4 seconds. What is its throughput in tokens per second?",
+    "expected_keywords": ["30"],
+    "reference_context": "Throughput equals completion tokens divided by elapsed seconds: 120 / 4 = 30 tokens/sec."
+  },
+  {
+    "id": "reason-3",
+    "question": "Why does same-model Chain-of-Verification not guarantee independent fact checking?",
+    "expected_keywords": ["same", "model"],
+    "reference_context": "Using the same model to verify itself can repeat the same blind spots and biases unless grounded against external evidence or a distinct verifier."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fact-1",
+    "question": "What is the capital city of France?",
+    "expected_keywords": ["Paris"],
+    "reference_context": "France is a country in Western Europe whose capital city is Paris."
+  },
+  {
+    "id": "fact-2",
+    "question": "Which HTTP status code indicates Unauthorized?",
+    "expected_keywords": ["401"],
+    "reference_context": "HTTP 401 Unauthorized indicates missing or invalid authentication credentials, while 403 Forbidden indicates insufficient permissions."
+  },
+  {
+    "id": "fact-3",
+    "question": "What PostgreSQL extension enables vector similarity search?",
+    "expected_keywords": ["pgvector"],
+    "reference_context": "pgvector is an open-source vector similarity search extension for PostgreSQL supporting IVFFlat and HNSW indexes."
+  },
+  {
+    "id": "fact-4",
+    "question": "Which hashing algorithm is recommended in OmniMind AI for passwords?",
+    "expected_keywords": ["Argon2"],
+    "reference_context": "OmniMind AI hashes user passwords with Argon2id rather than storing plaintext or weak digests."
+  },
+  {
+    "id": "fact-5",
+    "question": "What quantization level is recommended for Qwen3 4B on a 16 GB RAM CPU laptop?",
+    "expected_keywords": ["Q4_K_M"],
+    "reference_context": "Q4_K_M quantization leaves headroom for PostgreSQL, Redis, FastAPI, and Next.js on a 16 GB RAM laptop."
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "code-1",
+    "question": "Write a Python function `is_palindrome(s)` that ignores case and non-alphanumeric characters.",
+    "expected_keywords": ["def", "is_palindrome", "return"],
+    "reference_context": "A palindrome reads the same forwards and backwards after normalizing case and filtering alphanumeric characters."
+  },
+  {
+    "id": "code-2",
+    "question": "Write a SQL query to count rows grouped by `status` in table `agent_runs`.",
+    "expected_keywords": ["SELECT", "COUNT", "GROUP BY", "agent_runs"],
+    "reference_context": "Use GROUP BY status with COUNT(*) to aggregate counts per run status."
+  },
+  {
+    "id": "code-3",
+    "question": "In FastAPI, which decorator defines an HTTP POST endpoint?",
+    "expected_keywords": ["post"],
+    "reference_context": "FastAPI exposes route decorators such as @router.get(), @router.post(), @router.patch(), and @router.delete()."
+  }
+]

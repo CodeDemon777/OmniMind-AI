@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.v1.engine import router as engine_router
 from app.api.v1.health import router as health_router
 from app.modules.agents.router import router as agents_router
 from app.modules.auth.router import router as auth_router
@@ -33,3 +34,4 @@ api_router.include_router(multimodal_router)
 api_router.include_router(training_router)
 api_router.include_router(evaluations_router)
 api_router.include_router(monitoring_router)
+api_router.include_router(engine_router)
