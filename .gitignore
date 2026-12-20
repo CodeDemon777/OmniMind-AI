@@ -57,6 +57,7 @@ mlartifacts/
 postgres_data/
 redis_data/
 backend/data/
+integrations/
 benchmarks/evaluation_results/*.json
 
 # IDE & OS

@@ -13,6 +13,7 @@ from app.modules.monitoring.router import router as monitoring_router
 from app.modules.multimodal.router import router as multimodal_router
 from app.modules.organizations.router import router as org_router
 from app.modules.prompts.router import router as prompts_router
+from app.modules.rashy.router import router as rashy_router
 from app.modules.training.router import router as training_router
 from app.modules.workflows.router import router as workflows_router
 from app.modules.workspaces.router import router as workspace_router
@@ -35,3 +36,4 @@ api_router.include_router(training_router)
 api_router.include_router(evaluations_router)
 api_router.include_router(monitoring_router)
 api_router.include_router(engine_router)
+api_router.include_router(rashy_router)
