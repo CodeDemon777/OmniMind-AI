@@ -20,6 +20,10 @@ Coverage across `backend/tests/`:
 - `test_multimodal.py` — capability probes, PNG header inspection, graceful OCR/STT/TTS fallbacks
 - `test_training.py` — notebook listing, training job lifecycle, model registry
 - `test_evaluations_monitoring.py` — measured RAG evals, monitoring telemetry, security response headers
+- `test_engine_layers.py` — AI Harness (guardrails, classifier, structured output, retry, orchestrator), hallucination detection/citations/CoVe, optimization (KV tuning, quantization, semantic cache, RAM/tok/s), RSI loop & benchmarks
+- `test_engine_api.py` — `/api/v1/engine/*` authentication (`401`), workspace RBAC (`viewer` `403` on mutations), full harness/cache/feedback/evolve/promote/rollback/benchmark lifecycle
+- `test_chat_guardrails.py` — AI Chat guardrails default passthrough, prompt-injection `400` blocking, PII redaction
+- `test_ollama_provider.py` — quantization level reporting, `num_ctx=4096` payload tuning, native JSON Schema `format` forwarding
 
 ## 2. Live 12-Phase End-to-End Smoke Test
 

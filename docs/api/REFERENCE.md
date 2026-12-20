@@ -19,3 +19,4 @@ Total OpenAPI paths: **71**.
 - **Model Lab:** `GET /training/notebooks`, `POST/GET /training/jobs`, `PATCH/DELETE /training/jobs/{job_id}`, `POST/GET /training/models`, `DELETE /training/models/{model_id}`
 - **Evaluations:** `POST/GET /evaluations`, `DELETE /evaluations/{eval_id}`
 - **Monitoring:** `GET /monitoring/usage`, `GET /monitoring/health`
+- **AI Engine (Harness / Verify / Optimize / RSI):** `POST /engine/harness/run`, `GET /engine/optimization/overview`, `DELETE /engine/optimization/cache`, `GET /engine/rsi/overview`, `POST /engine/rsi/experiences/{id}/feedback`, `POST /engine/rsi/prompts/evolve`, `POST /engine/rsi/prompts/{version_id}/promote`, `POST /engine/rsi/prompts/{task_type}/rollback`, `POST /engine/rsi/benchmarks/run`

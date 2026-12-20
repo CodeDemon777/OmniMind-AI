@@ -155,105 +155,6 @@ def _maybe_autotitle(conv: Conversation, user_content: str) -> None:
             conv.title = (cleaned[:56] + "…") if len(cleaned) > 56 else cleaned
 
 
-async def send_message(
-    db: Session,
-    user: User,
-    conversation_id: UUID,
-    payload: SendMessageRequest,
-) -> SendMessageResponse:
-    conv = _authorize_conversation(db, conversation_id, user)
-    provider = payload.provider or conv.provider
-    model = payload.model or conv.model
-    _validate_provider(provider)
-
-    user_msg = repository.add_message(
-        db,
-        conversation_id=conv.id,
-        role="user",
-        content=payload.content,
-        prompt_tokens=estimate_tokens(payload.content),
-    )
-    conv.provider = provider
-    conv.model = model
-    conv.updated_at = datetime.now(timezone.utc)
-    _maybe_autotitle(conv, payload.content)
-    db.commit()
-    db.refresh(conv)
-    db.refresh(user_msg)
-
-    prompt_messages = _build_prompt_messages(
-        repository.get_conversation_with_messages(db, conv.id)
-    )
-    start = time.perf_counter()
-    try:
-        result = await generate_completion(
-            provider,
-            model,
-            prompt_messages,
-            temperature=payload.temperature,
-            max_tokens=payload.max_tokens,
-        )
-        assistant_msg = repository.add_message(
-            db,
-            conversation_id=conv.id,
-            role="assistant",
-            content=result.content,
-            provider=result.provider,
-            model=result.model,
-            prompt_tokens=result.prompt_tokens,
-            completion_tokens=result.completion_tokens,
-            latency_ms=result.latency_ms,
-        )
-        repository.record_usage(
-            db,
-            organization_id=conv.organization_id,
-            workspace_id=conv.workspace_id,
-            user_id=user.id,
-            conversation_id=conv.id,
-            provider=result.provider,
-            model=result.model,
-            prompt_tokens=result.prompt_tokens,
-            completion_tokens=result.completion_tokens,
-            latency_ms=result.latency_ms,
-            status="success",
-        )
-        conv.updated_at = datetime.now(timezone.utc)
-        db.commit()
-        db.refresh(assistant_msg)
-        return SendMessageResponse(
-            user_message=MessageResponse.model_validate(user_msg),
-            assistant_message=MessageResponse.model_validate(assistant_msg),
-        )
-    except LLMProviderError as exc:
-        latency_ms = max(1, int((time.perf_counter() - start) * 1000))
-        repository.add_message(
-            db,
-            conversation_id=conv.id,
-            role="assistant",
-            content="",
-            provider=provider,
-            model=model,
-            latency_ms=latency_ms,
-            error=str(exc),
-        )
-        repository.record_usage(
-            db,
-            organization_id=conv.organization_id,
-            workspace_id=conv.workspace_id,
-            user_id=user.id,
-            conversation_id=conv.id,
-            provider=provider,
-            model=model,
-            prompt_tokens=0,
-            completion_tokens=0,
-            latency_ms=latency_ms,
-            status="error",
-            error_message=str(exc),
-        )
-        db.commit()
-        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
-
-
 def _apply_input_guardrails(payload: SendMessageRequest) -> tuple[str, list[str]]:
     if not payload.use_guardrails and not payload.redact_pii:
         return payload.content, []
@@ -298,6 +199,128 @@ def _log_chat_experience(
         )
     except Exception:
         pass
+
+
+async def send_message(
+    db: Session,
+    user: User,
+    conversation_id: UUID,
+    payload: SendMessageRequest,
+) -> SendMessageResponse:
+    conv = _authorize_conversation(db, conversation_id, user)
+    provider = payload.provider or conv.provider
+    model = payload.model or conv.model
+    _validate_provider(provider)
+
+    clean_content, _ = _apply_input_guardrails(payload)
+
+    user_msg = repository.add_message(
+        db,
+        conversation_id=conv.id,
+        role="user",
+        content=clean_content,
+        prompt_tokens=estimate_tokens(clean_content),
+    )
+    conv.provider = provider
+    conv.model = model
+    conv.updated_at = datetime.now(timezone.utc)
+    _maybe_autotitle(conv, clean_content)
+    db.commit()
+    db.refresh(conv)
+    db.refresh(user_msg)
+
+    prompt_messages = _build_prompt_messages(
+        repository.get_conversation_with_messages(db, conv.id)
+    )
+    start = time.perf_counter()
+    try:
+        result = await generate_completion(
+            provider,
+            model,
+            prompt_messages,
+            temperature=payload.temperature,
+            max_tokens=payload.max_tokens,
+        )
+        out_guard = validate_output(result.content)
+        final_text = out_guard.sanitized_text if out_guard.allowed else result.content
+        assistant_msg = repository.add_message(
+            db,
+            conversation_id=conv.id,
+            role="assistant",
+            content=final_text,
+            provider=result.provider,
+            model=result.model,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+            latency_ms=result.latency_ms,
+        )
+        repository.record_usage(
+            db,
+            organization_id=conv.organization_id,
+            workspace_id=conv.workspace_id,
+            user_id=user.id,
+            conversation_id=conv.id,
+            provider=result.provider,
+            model=result.model,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+            latency_ms=result.latency_ms,
+            status="success",
+        )
+        conv.updated_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(assistant_msg)
+        _log_chat_experience(
+            workspace_id=conv.workspace_id,
+            prompt=clean_content,
+            response_text=final_text,
+            provider=result.provider,
+            model=result.model,
+            completion_tokens=result.completion_tokens,
+            latency_ms=result.latency_ms,
+        )
+        return SendMessageResponse(
+            user_message=MessageResponse.model_validate(user_msg),
+            assistant_message=MessageResponse.model_validate(assistant_msg),
+        )
+    except LLMProviderError as exc:
+        latency_ms = max(1, int((time.perf_counter() - start) * 1000))
+        repository.add_message(
+            db,
+            conversation_id=conv.id,
+            role="assistant",
+            content="",
+            provider=provider,
+            model=model,
+            latency_ms=latency_ms,
+            error=str(exc),
+        )
+        repository.record_usage(
+            db,
+            organization_id=conv.organization_id,
+            workspace_id=conv.workspace_id,
+            user_id=user.id,
+            conversation_id=conv.id,
+            provider=provider,
+            model=model,
+            prompt_tokens=0,
+            completion_tokens=0,
+            latency_ms=latency_ms,
+            status="error",
+            error_message=str(exc),
+        )
+        db.commit()
+        _log_chat_experience(
+            workspace_id=conv.workspace_id,
+            prompt=clean_content,
+            response_text="",
+            provider=provider,
+            model=model,
+            completion_tokens=0,
+            latency_ms=latency_ms,
+            error_type="provider_error",
+        )
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
 def prepare_and_stream_message(
