@@ -39,7 +39,7 @@ class SimulatorProvider(LLMProvider):
             "persistence, and usage tracking.\n\n"
             f"- **Echoed prompt:** {snippet}\n"
             f"- **Context:** {len(messages)} message(s) in conversation. {sys_note}\n\n"
-            "To connect a real open-weight model, install **Ollama** locally (`ollama pull qwen2.5:3b`) "
+            "To connect a real open-weight model, install **Ollama** locally (`ollama pull qwen3:4b`) "
             "or configure `HF_API_TOKEN` / `OPTIONAL_API_BASE_URL` in `backend/.env`."
         )
 

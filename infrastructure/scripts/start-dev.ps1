@@ -1,4 +1,4 @@
-﻿# OmniMind AI — Windows One-Command Development Launcher
+# OmniMind AI — Windows One-Command Development Launcher
 # Starts Docker (Postgres + pgvector + Redis), applies Alembic migrations,
 # and opens FastAPI (:8000) and Next.js (:3000) in separate PowerShell windows.
 

@@ -37,17 +37,24 @@ class OllamaProvider(LLMProvider):
                 resp = await client.get(f"{self.base_url}/api/tags")
                 resp.raise_for_status()
                 data = resp.json()
-            models = [
-                ModelInfo(
-                    id=m["name"],
-                    name=m["name"],
-                    provider=self.provider_id,
-                    description=f"Local Ollama model ({m.get('details', {}).get('parameter_size', 'unknown size')})",
-                    is_local=True,
+            models = []
+            for m in data.get("models", []):
+                name = m.get("name")
+                if not name:
+                    continue
+                details = m.get("details") or {}
+                param_size = details.get("parameter_size", "unknown size")
+                quant = details.get("quantization_level")
+                meta = f"{param_size}, {quant}" if quant else param_size
+                models.append(
+                    ModelInfo(
+                        id=name,
+                        name=name,
+                        provider=self.provider_id,
+                        description=f"Local Ollama model ({meta})",
+                        is_local=True,
+                    )
                 )
-                for m in data.get("models", [])
-                if m.get("name")
-            ]
             return ProviderStatus(
                 id=self.provider_id,
                 name=self.display_name,
@@ -64,7 +71,7 @@ class OllamaProvider(LLMProvider):
                 available=False,
                 configured=True,
                 is_local=True,
-                detail=f"Not reachable at {self.base_url}. Start Ollama and pull a model (e.g. ollama pull qwen2.5:3b).",
+                detail=f"Not reachable at {self.base_url}. Start Ollama and pull a model (e.g. ollama pull qwen3:4b).",
                 models=[
                     ModelInfo(
                         id=self._settings.ollama_default_model,
@@ -90,7 +97,11 @@ class OllamaProvider(LLMProvider):
             "model": target_model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "stream": False,
-            "options": {"temperature": temperature, "num_predict": max_tokens},
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens,
+                "num_ctx": self._settings.ollama_num_ctx,
+            },
         }
         try:
             async with httpx.AsyncClient(
@@ -134,7 +145,11 @@ class OllamaProvider(LLMProvider):
             "model": target_model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "stream": True,
-            "options": {"temperature": temperature, "num_predict": max_tokens},
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens,
+                "num_ctx": self._settings.ollama_num_ctx,
+            },
         }
         full_text: list[str] = []
         try:

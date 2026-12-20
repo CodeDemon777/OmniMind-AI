@@ -49,13 +49,14 @@ class Settings(BaseSettings):
     default_llm_provider: str = "simulator"
     default_llm_model: str = "omnimind-sim-v1"
     ollama_base_url: str = "http://localhost:11434"
-    ollama_default_model: str = "qwen2.5:3b"
+    ollama_default_model: str = "qwen3:4b"
+    ollama_num_ctx: int = 4096
     hf_api_token: str = ""
     hf_default_model: str = "Qwen/Qwen2.5-7B-Instruct"
     optional_api_base_url: str = ""
     optional_api_key: str = ""
     optional_api_model: str = ""
-    llm_request_timeout_seconds: float = 60.0
+    llm_request_timeout_seconds: float = 120.0
 
     # Knowledge & RAG
     upload_dir: str = "data/uploads"
