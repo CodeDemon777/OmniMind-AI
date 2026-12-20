@@ -126,10 +126,12 @@ export async function apiFetch<T>(
 async function tryRefreshSession(): Promise<boolean> {
   try {
     const csrf = getCsrfToken();
+    // Skip refresh when no CSRF cookie is present (unauthenticated visitor on public pages).
+    if (!csrf) return false;
     const res = await fetch("/api/v1/auth/refresh", {
       method: "POST",
       credentials: "include",
-      headers: csrf ? { "X-CSRF-Token": csrf } : {},
+      headers: { "X-CSRF-Token": csrf },
     });
     return res.ok;
   } catch {

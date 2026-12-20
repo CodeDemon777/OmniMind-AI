@@ -113,8 +113,9 @@ class OllamaProvider(LLMProvider):
                 resp.raise_for_status()
                 data = resp.json()
         except httpx.HTTPError as exc:
+            detail = str(exc) or type(exc).__name__
             raise LLMProviderError(
-                f"Ollama request failed ({self.base_url}): {exc}",
+                f"Ollama request failed ({self.base_url}): {detail}",
                 provider=self.provider_id,
             ) from exc
 
@@ -187,7 +188,8 @@ class OllamaProvider(LLMProvider):
                             )
                             return
         except httpx.HTTPError as exc:
+            detail = str(exc) or type(exc).__name__
             raise LLMProviderError(
-                f"Ollama streaming failed ({self.base_url}): {exc}",
+                f"Ollama streaming failed ({self.base_url}): {detail}",
                 provider=self.provider_id,
             ) from exc

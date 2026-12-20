@@ -150,13 +150,20 @@ export default function WorkflowsPage() {
       setActiveRun(run);
       setTopic("");
       await loadData();
-      setNotice({
-        type: "ok",
-        text:
-          run.status === "awaiting_approval"
-            ? "Workflow paused in Approval Queue."
-            : `Workflow finished (${run.status}).`,
-      });
+      setNotice(
+        run.status === "failed"
+          ? {
+              type: "err",
+              text: run.error_message || "Workflow execution failed.",
+            }
+          : {
+              type: "ok",
+              text:
+                run.status === "awaiting_approval"
+                  ? "Workflow paused in Approval Queue."
+                  : `Workflow finished (${run.status}).`,
+            }
+      );
     } catch (err) {
       setNotice({
         type: "err",

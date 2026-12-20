@@ -25,6 +25,28 @@ interface AuthContextValue {
   logout: () => Promise<void>;
 }
 
+const ORG_STORAGE_KEY = "omnimind_active_org_id";
+const WS_STORAGE_KEY = "omnimind_active_workspace_id";
+
+function readStorage(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (value) window.localStorage.setItem(key, value);
+    else window.localStorage.removeItem(key);
+  } catch {
+    // ignore storage errors (e.g. private mode quota)
+  }
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -35,18 +57,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceIdState] = useState<string | null>(null);
 
-  const loadWorkspaces = useCallback(async (orgId: string | null) => {
+  const loadWorkspaces = useCallback(async (orgId: string | null, preferWsId?: string | null) => {
     if (!orgId) {
       setWorkspaces([]);
       setActiveWorkspaceIdState(null);
+      writeStorage(WS_STORAGE_KEY, null);
       return;
     }
     try {
       const wsList = await workspaceApi.list(orgId);
       setWorkspaces(wsList);
-      setActiveWorkspaceIdState((prev) =>
-        prev && wsList.some((w) => w.id === prev) ? prev : wsList[0]?.id || null
-      );
+      const savedWsId = preferWsId ?? readStorage(WS_STORAGE_KEY);
+      setActiveWorkspaceIdState((prev) => {
+        const next =
+          (savedWsId && wsList.some((w) => w.id === savedWsId) && savedWsId) ||
+          (prev && wsList.some((w) => w.id === prev) && prev) ||
+          wsList[0]?.id ||
+          null;
+        writeStorage(WS_STORAGE_KEY, next);
+        return next;
+      });
     } catch {
       setWorkspaces([]);
       setActiveWorkspaceIdState(null);
@@ -58,13 +88,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const orgs = await orgApi.list();
         setOrganizations(orgs);
+        const savedOrgId = preferOrgId ?? activeOrgId ?? readStorage(ORG_STORAGE_KEY);
         const nextOrgId =
-          preferOrgId && orgs.some((o) => o.id === preferOrgId)
-            ? preferOrgId
-            : activeOrgId && orgs.some((o) => o.id === activeOrgId)
-              ? activeOrgId
-              : orgs[0]?.id || null;
+          (savedOrgId && orgs.some((o) => o.id === savedOrgId) && savedOrgId) ||
+          orgs[0]?.id ||
+          null;
         setActiveOrgIdState(nextOrgId);
+        writeStorage(ORG_STORAGE_KEY, nextOrgId);
         await loadWorkspaces(nextOrgId);
       } catch {
         setOrganizations([]);
@@ -82,10 +112,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(current);
       const orgs = await orgApi.list();
       setOrganizations(orgs);
-      const nextOrgId = orgs[0]?.id || null;
-      setActiveOrgIdState((prev) =>
-        prev && orgs.some((o) => o.id === prev) ? prev : nextOrgId
-      );
+      const savedOrgId = readStorage(ORG_STORAGE_KEY);
+      const nextOrgId =
+        (savedOrgId && orgs.some((o) => o.id === savedOrgId) && savedOrgId) ||
+        orgs[0]?.id ||
+        null;
+      setActiveOrgIdState(nextOrgId);
+      writeStorage(ORG_STORAGE_KEY, nextOrgId);
       await loadWorkspaces(nextOrgId);
       return current;
     } catch {
@@ -112,13 +145,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setActiveOrgId = useCallback(
     (id: string) => {
       setActiveOrgIdState(id);
-      void loadWorkspaces(id);
+      writeStorage(ORG_STORAGE_KEY, id);
+      writeStorage(WS_STORAGE_KEY, null);
+      void loadWorkspaces(id, null);
     },
     [loadWorkspaces]
   );
 
   const setActiveWorkspaceId = useCallback((id: string) => {
     setActiveWorkspaceIdState(id);
+    writeStorage(WS_STORAGE_KEY, id);
   }, []);
 
   const logout = useCallback(async () => {
@@ -132,6 +168,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setWorkspaces([]);
     setActiveOrgIdState(null);
     setActiveWorkspaceIdState(null);
+    writeStorage(ORG_STORAGE_KEY, null);
+    writeStorage(WS_STORAGE_KEY, null);
   }, []);
 
   const activeOrg = organizations.find((o) => o.id === activeOrgId) || null;

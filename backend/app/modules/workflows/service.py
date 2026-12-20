@@ -278,10 +278,14 @@ async def _execute_from_node(
                     p,
                     m,
                     [
-                        ChatMessage(role="system", content="Generate structured enterprise findings from provided context."),
+                        ChatMessage(
+                            role="system",
+                            content="Generate concise, structured enterprise findings from the provided context (under 200 words).",
+                        ),
                         ChatMessage(role="user", content=f"Topic: {topic}\n\nSources:\n{src_summary}"),
                     ],
                     temperature=0.2,
+                    max_tokens=int(node.config.get("max_tokens", 768)),
                 )
                 draft = (
                     f"**Findings for:** {topic}\n\n{src_summary}"
