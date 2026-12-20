@@ -41,6 +41,25 @@ const STARTER_SYSTEM_PROMPTS = [
   },
 ];
 
+function dedupeById<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  const result: T[] = [];
+  for (const item of items) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    result.push(item);
+  }
+  return result;
+}
+
+function upsertById<T extends { id: string }>(prev: T[], next: T): T[] {
+  const idx = prev.findIndex((item) => item.id === next.id);
+  if (idx === -1) return [...prev, next];
+  const updated = prev.slice();
+  updated[idx] = next;
+  return updated;
+}
+
 export default function ChatPage() {
   const { activeOrg, activeWorkspace, workspaces, setActiveWorkspaceId } = useAuth();
 
@@ -62,6 +81,7 @@ export default function ChatPage() {
   const [error, setError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const skipNextFetchForConvRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -120,17 +140,27 @@ export default function ChatPage() {
       setMessages([]);
       return;
     }
+    if (skipNextFetchForConvRef.current === activeConvId) {
+      skipNextFetchForConvRef.current = null;
+      return;
+    }
+    let cancelled = false;
     (async () => {
       try {
         const detail = await chatApi.getConversation(activeConvId);
-        setMessages(detail.messages);
+        if (cancelled) return;
+        setMessages(dedupeById(detail.messages));
         setSelectedProvider(detail.provider);
         setSelectedModel(detail.model);
         if (detail.system_prompt) setSystemPrompt(detail.system_prompt);
       } catch (err) {
+        if (cancelled) return;
         setError(err instanceof ApiError ? err.message : "Failed to load conversation.");
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [activeConvId]);
 
   const currentProvider = providers.find((p) => p.id === selectedProvider);
@@ -154,7 +184,10 @@ export default function ChatPage() {
         model: selectedModel,
         system_prompt: systemPrompt,
       });
-      setConversations((prev) => [created, ...prev]);
+      setConversations((prev) =>
+        prev.some((c) => c.id === created.id) ? prev : [created, ...prev]
+      );
+      skipNextFetchForConvRef.current = created.id;
       setActiveConvId(created.id);
       setMessages([]);
       return created;
@@ -212,7 +245,7 @@ export default function ChatPage() {
         },
         {
           onMeta: ({ title, user_message, conversation_id }) => {
-            setMessages((prev) => [...prev, user_message]);
+            setMessages((prev) => upsertById(prev, user_message));
             setConversations((prev) =>
               prev.map((c) =>
                 c.id === conversation_id
@@ -225,7 +258,7 @@ export default function ChatPage() {
             setStreamingBuffer((prev) => prev + delta);
           },
           onDone: (assistantMessage) => {
-            setMessages((prev) => [...prev, assistantMessage]);
+            setMessages((prev) => upsertById(prev, assistantMessage));
             setStreamingBuffer("");
           },
           onError: (detail) => {
