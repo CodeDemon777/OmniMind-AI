@@ -66,6 +66,8 @@ class SendMessageRequest(BaseModel):
     model: str | None = Field(default=None, max_length=160)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
     max_tokens: int = Field(default=1024, ge=1, le=4096)
+    use_guardrails: bool = False
+    redact_pii: bool = False
 
 
 class SendMessageResponse(BaseModel):

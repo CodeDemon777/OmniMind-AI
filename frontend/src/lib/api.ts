@@ -530,7 +530,14 @@ export interface StreamHandlers {
 
 export async function streamChatMessage(
   conversationId: string,
-  payload: { content: string; provider?: string; model?: string; temperature?: number },
+  payload: {
+    content: string;
+    provider?: string;
+    model?: string;
+    temperature?: number;
+    use_guardrails?: boolean;
+    redact_pii?: boolean;
+  },
   handlers: StreamHandlers,
   signal?: AbortSignal
 ): Promise<void> {

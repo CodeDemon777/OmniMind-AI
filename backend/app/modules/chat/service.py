@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.db.session import SessionLocal
+from app.harness.guardrails import validate_input, validate_output
+from app.harness.task_classifier import classify_task
 from app.modules.auth.dependencies import require_workspace_access
 from app.modules.auth.models import User
 from app.modules.chat import repository
@@ -24,6 +26,8 @@ from app.modules.llm.base import ChatMessage, LLMProviderError, estimate_tokens
 from app.modules.llm.registry import registry
 from app.modules.llm.service import generate_completion, stream_completion
 from app.modules.organizations.models import MemberRole
+from app.optimization.inference_monitor import compute_tokens_per_sec
+from app.rsi.experience_collector import record_experience
 
 settings = get_settings()
 
@@ -250,6 +254,52 @@ async def send_message(
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
+def _apply_input_guardrails(payload: SendMessageRequest) -> tuple[str, list[str]]:
+    if not payload.use_guardrails and not payload.redact_pii:
+        return payload.content, []
+    report = validate_input(
+        payload.content,
+        redact_pii=payload.redact_pii,
+        block_injections=payload.use_guardrails,
+    )
+    if not report.allowed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=report.reason or "Prompt blocked by input guardrails.",
+        )
+    return report.sanitized_text, report.redactions
+
+
+def _log_chat_experience(
+    *,
+    workspace_id: UUID,
+    prompt: str,
+    response_text: str,
+    provider: str,
+    model: str,
+    completion_tokens: int,
+    latency_ms: int,
+    error_type: str | None = None,
+) -> None:
+    try:
+        cls = classify_task(prompt)
+        record_experience(
+            workspace_id=str(workspace_id),
+            prompt=prompt,
+            response_text=response_text,
+            task_type=cls.task_type,
+            provider=provider,
+            model=model,
+            prompt_version="chat-default",
+            latency_ms=latency_ms,
+            tokens_per_sec=compute_tokens_per_sec(completion_tokens, latency_ms),
+            verification_risk="unverified",
+            error_type=error_type,
+        )
+    except Exception:
+        pass
+
+
 def prepare_and_stream_message(
     db: Session,
     user: User,
@@ -261,17 +311,19 @@ def prepare_and_stream_message(
     model = payload.model or conv.model
     _validate_provider(provider)
 
+    clean_content, redactions = _apply_input_guardrails(payload)
+
     user_msg = repository.add_message(
         db,
         conversation_id=conv.id,
         role="user",
-        content=payload.content,
-        prompt_tokens=estimate_tokens(payload.content),
+        content=clean_content,
+        prompt_tokens=estimate_tokens(clean_content),
     )
     conv.provider = provider
     conv.model = model
     conv.updated_at = datetime.now(timezone.utc)
-    _maybe_autotitle(conv, payload.content)
+    _maybe_autotitle(conv, clean_content)
     db.commit()
     db.refresh(user_msg)
 
@@ -297,6 +349,7 @@ def prepare_and_stream_message(
                 "title": conv_title,
                 "provider": provider,
                 "model": model,
+                "redactions": redactions,
                 "user_message": user_msg_dict,
             },
         )
@@ -318,7 +371,9 @@ def prepare_and_stream_message(
                     if chunk.completion_tokens is not None:
                         completion_tokens = chunk.completion_tokens
 
-            full_text = "".join(chunks)
+            raw_text = "".join(chunks)
+            out_guard = validate_output(raw_text)
+            full_text = out_guard.sanitized_text if out_guard.allowed else raw_text
             if completion_tokens == 0:
                 completion_tokens = estimate_tokens(full_text)
             latency_ms = max(1, int((time.perf_counter() - start) * 1000))
@@ -357,6 +412,15 @@ def prepare_and_stream_message(
                     mode="json"
                 )
 
+            _log_chat_experience(
+                workspace_id=ws_id,
+                prompt=clean_content,
+                response_text=full_text,
+                provider=provider,
+                model=model,
+                completion_tokens=completion_tokens,
+                latency_ms=latency_ms,
+            )
             yield _sse("done", {"assistant_message": assistant_dict})
         except LLMProviderError as exc:
             latency_ms = max(1, int((time.perf_counter() - start) * 1000))
@@ -386,6 +450,16 @@ def prepare_and_stream_message(
                     error_message=str(exc),
                 )
                 err_db.commit()
+            _log_chat_experience(
+                workspace_id=ws_id,
+                prompt=clean_content,
+                response_text="",
+                provider=provider,
+                model=model,
+                completion_tokens=0,
+                latency_ms=latency_ms,
+                error_type="provider_error",
+            )
             yield _sse("error", {"detail": str(exc), "provider": provider})
 
     return event_generator()

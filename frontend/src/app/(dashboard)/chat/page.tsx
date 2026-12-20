@@ -75,6 +75,8 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [systemPrompt, setSystemPrompt] = useState(STARTER_SYSTEM_PROMPTS[0].prompt);
   const [showPromptPanel, setShowPromptPanel] = useState(false);
+  const [useGuardrails, setUseGuardrails] = useState(true);
+  const [redactPii, setRedactPii] = useState(false);
 
   const [streaming, setStreaming] = useState(false);
   const [streamingBuffer, setStreamingBuffer] = useState("");
@@ -242,6 +244,8 @@ export default function ChatPage() {
           content,
           provider: selectedProvider,
           model: selectedModel,
+          use_guardrails: useGuardrails,
+          redact_pii: redactPii,
         },
         {
           onMeta: ({ title, user_message, conversation_id }) => {
@@ -379,6 +383,32 @@ export default function ChatPage() {
               <span>{usage.avg_latency_ms} ms avg</span>
             </div>
           ) : null}
+          <button
+            type="button"
+            onClick={() => setUseGuardrails((prev) => !prev)}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] transition-colors",
+              useGuardrails
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                : "border-borderSubtle bg-canvas text-slate-400 hover:bg-surfaceHover"
+            )}
+            title="Block prompt injection attempts via AI Harness guardrails"
+          >
+            Guardrails {useGuardrails ? "ON" : "OFF"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setRedactPii((prev) => !prev)}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] transition-colors",
+              redactPii
+                ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                : "border-borderSubtle bg-canvas text-slate-400 hover:bg-surfaceHover"
+            )}
+            title="Redact emails, phone numbers, SSNs, and API keys before sending to LLM"
+          >
+            PII {redactPii ? "ON" : "OFF"}
+          </button>
           <button
             onClick={() => setShowPromptPanel((prev) => !prev)}
             className={cn(
