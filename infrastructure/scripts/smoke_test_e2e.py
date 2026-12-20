@@ -181,6 +181,8 @@ def main() -> int:
         record("Core Engine · Optimization Overview", opt.status_code == 200 and "quantization" in opt.json())
         rsi = client.get(f"/engine/rsi/overview?workspace_id={ws_id}", headers=headers)
         record("Core Engine · RSI Overview", rsi.status_code == 200 and "analysis" in rsi.json())
+        rashy_st = client.get("/rashy/status", headers=headers)
+        record("Extension · Rashy Status (dry-run-only)", rashy_st.status_code == 200 and rashy_st.json()["mode_policy"] == "dry-run-only")
         client.delete(f"/documents/{doc_id}", headers=headers)
         client.delete(f"/datasets/{ds_id}", headers=headers)
         client.delete(f"/prompts/{pt_id}", headers=headers)

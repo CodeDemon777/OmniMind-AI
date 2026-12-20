@@ -24,6 +24,7 @@ Coverage across `backend/tests/`:
 - `test_engine_api.py` — `/api/v1/engine/*` authentication (`401`), workspace RBAC (`viewer` `403` on mutations), full harness/cache/feedback/evolve/promote/rollback/benchmark lifecycle
 - `test_chat_guardrails.py` — AI Chat guardrails default passthrough, prompt-injection `400` blocking, PII redaction
 - `test_ollama_provider.py` — quantization level reporting, `num_ctx=4096` payload tuning, native JSON Schema `format` forwarding
+- `test_rashy_integration.py` — dry-run output parser, `/api/v1/rashy/*` auth/RBAC, disallowed provider & prompt-injection blocking, live `fake:demo` dry-run
 
 ## 2. Live 12-Phase End-to-End Smoke Test
 

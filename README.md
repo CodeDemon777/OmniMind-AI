@@ -27,6 +27,7 @@ OmniMind AI follows a **modular-monolith** architecture:
 - [x] **Phase 11 — Evaluation & LLMOps** (Measured RAG/model evaluations for relevance/faithfulness/retrieval/latency/error rate, live LLMOps telemetry dashboard, `/evaluations` & `/monitoring` UI)
 - [x] **Phase 12 — Security, Integration & Final Release** (Security response headers, full regression test suite, architecture & quickstart docs, clean Git history across all 12 milestones)
 - [x] **Core Engine Upgrade — 5-Layer Reliability, Optimization & RSI** (Model-agnostic AI Harness with guardrails/router/JSON Schema/retry, Hallucination & Citation verification integrated into RAG, Quantization/KV-cache/Semantic Cache optimization, RSI experience/evolution/rollback & benchmark suites, `/engine` Engine Lab UI)
+- [x] **Optional Desktop Agent Extension — `eniyos/rashy` (MIT)** (Installed in isolated `integrations/rashy/.venv`, exposed via safe `--dry-run --no-tap` `/api/v1/rashy/*` endpoints with Harness guardrails & `/rashy` UI; reproducible setup via `infrastructure/scripts/install-rashy.ps1`)
 
 ## Local Development Setup (Windows)
 

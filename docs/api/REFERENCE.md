@@ -20,3 +20,4 @@ Total OpenAPI paths: **71**.
 - **Evaluations:** `POST/GET /evaluations`, `DELETE /evaluations/{eval_id}`
 - **Monitoring:** `GET /monitoring/usage`, `GET /monitoring/health`
 - **AI Engine (Harness / Verify / Optimize / RSI):** `POST /engine/harness/run`, `GET /engine/optimization/overview`, `DELETE /engine/optimization/cache`, `GET /engine/rsi/overview`, `POST /engine/rsi/experiences/{id}/feedback`, `POST /engine/rsi/prompts/evolve`, `POST /engine/rsi/prompts/{version_id}/promote`, `POST /engine/rsi/prompts/{task_type}/rollback`, `POST /engine/rsi/benchmarks/run`
+- **Desktop Agent (Rashy — dry-run only):** `GET /rashy/status`, `GET /rashy/doctor`, `POST /rashy/dry-run`, `GET /rashy/notes`, `POST /rashy/notes`, `DELETE /rashy/notes/{app_name}`
