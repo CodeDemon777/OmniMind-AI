@@ -107,3 +107,4 @@ class KnowledgeQueryResponse(BaseModel):
     completion_tokens: int
     latency_ms: int
     sources: list[RetrievedChunk]
+    verification: dict[str, object] | None = None

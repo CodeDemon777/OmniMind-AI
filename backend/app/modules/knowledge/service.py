@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
 from pathlib import Path
@@ -7,7 +8,10 @@ from fastapi import HTTPException, Request, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.hallucination.detector import verify_response_grounding
 from app.modules.audit.service import record_event
+from app.rsi.experience_collector import record_experience
+from app.optimization.inference_monitor import compute_tokens_per_sec
 from app.modules.auth.dependencies import require_workspace_access
 from app.modules.auth.models import User
 from app.modules.chat import repository as chat_repo
@@ -434,6 +438,38 @@ async def query_knowledge_rag(
     )
     db.commit()
 
+    # Run Layer 2 lexical grounding & citation ID validation on every RAG answer
+    ver = verify_response_grounding(
+        answer,
+        [{"citation_index": s.citation_index, "content": s.content} for s in search_resp.results],
+    )
+    verification_payload = {
+        "risk_level": ver.risk_level,
+        "total_claims": ver.total_claims,
+        "supported_claims": ver.supported_claims,
+        "unsupported_claims": ver.unsupported_claims,
+        "unsupported_ratio": ver.unsupported_ratio,
+        "notes": ver.notes,
+        "citations": asdict(ver.citation_report),
+    }
+    try:
+        record_experience(
+            workspace_id=str(ws.id),
+            prompt=payload.question,
+            response_text=answer,
+            task_type="rag_grounded",
+            provider=llm_result.provider,
+            model=llm_result.model,
+            prompt_version="knowledge-rag-default",
+            latency_ms=llm_result.latency_ms,
+            tokens_per_sec=compute_tokens_per_sec(llm_result.completion_tokens, llm_result.latency_ms),
+            verification_risk=ver.risk_level,
+            unsupported_ratio=ver.unsupported_ratio,
+            invalid_citations=len(ver.citation_report.invalid_ids),
+        )
+    except Exception:
+        pass
+
     return KnowledgeQueryResponse(
         workspace_id=ws.id,
         question=payload.question,
@@ -446,4 +482,5 @@ async def query_knowledge_rag(
         completion_tokens=llm_result.completion_tokens,
         latency_ms=llm_result.latency_ms,
         sources=search_resp.results,
+        verification=verification_payload,
     )

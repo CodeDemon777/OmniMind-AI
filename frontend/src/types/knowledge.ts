@@ -62,6 +62,23 @@ export interface KnowledgeSearchResponse {
   results: RetrievedChunk[];
 }
 
+export interface KnowledgeVerificationReport {
+  risk_level: "low" | "medium" | "high" | "unverified" | string;
+  total_claims: number;
+  supported_claims: number;
+  unsupported_claims: number;
+  unsupported_ratio: number;
+  notes: string[];
+  citations: {
+    found_ids: number[];
+    valid_ids: number[];
+    invalid_ids: number[];
+    uncited_sources: number[];
+    is_valid: boolean;
+    coverage: number;
+  };
+}
+
 export interface KnowledgeQueryResponse {
   workspace_id: string;
   question: string;
@@ -74,4 +91,5 @@ export interface KnowledgeQueryResponse {
   completion_tokens: number;
   latency_ms: number;
   sources: RetrievedChunk[];
+  verification?: KnowledgeVerificationReport | null;
 }

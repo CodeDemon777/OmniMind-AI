@@ -103,3 +103,37 @@ def test_ollama_generate_and_stream_pass_num_ctx_4096():
     assert chunks[-1].done is True
     assert stream_payloads[0]["options"]["num_ctx"] == 4096
     assert "think" not in stream_payloads[0]
+
+
+def test_ollama_generate_passes_json_schema_format():
+    provider = OllamaProvider()
+    captured = {}
+
+    async def fake_post(url, json):
+        captured.update(json)
+        resp = MagicMock()
+        resp.raise_for_status.return_value = None
+        resp.json.return_value = {
+            "message": {"content": '{"summary":"ok"}'},
+            "prompt_eval_count": 5,
+            "eval_count": 4,
+        }
+        return resp
+
+    fake_client = AsyncMock()
+    fake_client.post.side_effect = fake_post
+    fake_client.__aenter__.return_value = fake_client
+    fake_client.__aexit__.return_value = None
+
+    schema = {"type": "object", "required": ["summary"], "properties": {"summary": {"type": "string"}}}
+    with patch("app.modules.llm.ollama_provider.httpx.AsyncClient", return_value=fake_client):
+        res = asyncio.run(
+            provider.generate(
+                [ChatMessage(role="user", content="json")],
+                "qwen3:4b",
+                json_schema=schema,
+            )
+        )
+
+    assert res.content == '{"summary":"ok"}'
+    assert captured["format"] == schema

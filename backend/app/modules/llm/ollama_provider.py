@@ -90,6 +90,7 @@ class OllamaProvider(LLMProvider):
         *,
         temperature: float = 0.7,
         max_tokens: int = 1024,
+        json_schema: dict[str, object] | None = None,
     ) -> LLMResult:
         start = time.perf_counter()
         target_model = model or self._settings.ollama_default_model
@@ -103,6 +104,8 @@ class OllamaProvider(LLMProvider):
                 "num_ctx": self._settings.ollama_num_ctx,
             },
         }
+        if json_schema is not None:
+            payload["format"] = json_schema
         if self._settings.ollama_think is not None:
             payload["think"] = self._settings.ollama_think
         try:

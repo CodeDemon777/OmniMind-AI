@@ -484,8 +484,29 @@ export default function KnowledgePage() {
 
               {ragAnswer ? (
                 <div className="rounded-xl border border-accent/30 bg-canvas/70 p-4 space-y-2">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-medium text-blue-300">Grounded Answer</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-blue-300">Grounded Answer</span>
+                      {ragAnswer.verification ? (
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ring-1",
+                            ragAnswer.verification.risk_level === "low" &&
+                              "bg-emerald-500/15 text-emerald-300 ring-emerald-500/25",
+                            ragAnswer.verification.risk_level === "medium" &&
+                              "bg-amber-500/15 text-amber-300 ring-amber-500/25",
+                            ragAnswer.verification.risk_level === "high" &&
+                              "bg-rose-500/15 text-rose-300 ring-rose-500/25",
+                            ragAnswer.verification.risk_level === "unverified" &&
+                              "bg-slate-700/40 text-slate-300 ring-slate-600/30"
+                          )}
+                        >
+                          {ragAnswer.verification.risk_level} risk ·{" "}
+                          {ragAnswer.verification.supported_claims}/
+                          {ragAnswer.verification.total_claims} claims supported
+                        </span>
+                      ) : null}
+                    </div>
                     <span className="font-mono text-slate-400">
                       {ragAnswer.model} · {ragAnswer.latency_ms} ms
                     </span>
@@ -493,6 +514,13 @@ export default function KnowledgePage() {
                   <p className="text-sm leading-relaxed text-slate-100 whitespace-pre-wrap">
                     {ragAnswer.answer}
                   </p>
+                  {ragAnswer.verification && ragAnswer.verification.notes.length > 0 ? (
+                    <div className="space-y-0.5 border-t border-borderSubtle/60 pt-2 text-[11px] text-amber-300/90">
+                      {ragAnswer.verification.notes.map((n, i) => (
+                        <p key={i}>• {n}</p>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
 

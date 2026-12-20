@@ -20,6 +20,7 @@ from app.harness.structured_output import validate_against_schema
 from app.harness.task_classifier import TaskClassification, classify_task
 from app.modules.knowledge import repository as kb_repo
 from app.modules.llm.base import ChatMessage
+from app.modules.llm.registry import registry
 from app.modules.llm.service import generate_completion
 from app.modules.rag.embeddings import embed_texts
 from app.optimization.cache_manager import build_runtime_tuning
@@ -259,13 +260,24 @@ async def execute_harness(
         user_msg = built.user_prompt
         if feedback:
             user_msg += f"\n\nPrevious attempt failed validation: {feedback}\nPlease fix and respond correctly."
+        msgs = [
+            ChatMessage(role="system", content=built.system_prompt),
+            ChatMessage(role="user", content=user_msg),
+        ]
+        # Use Ollama's native structured JSON Schema format when available.
+        if req.json_schema and routing.provider == "ollama":
+            prov = registry.get("ollama")
+            return await prov.generate(
+                msgs,
+                routing.model,
+                temperature=routing.temperature,
+                max_tokens=routing.max_tokens,
+                json_schema=req.json_schema,
+            )
         return await generate_completion(
             routing.provider,
             routing.model,
-            [
-                ChatMessage(role="system", content=built.system_prompt),
-                ChatMessage(role="user", content=user_msg),
-            ],
+            msgs,
             temperature=routing.temperature,
             max_tokens=routing.max_tokens,
         )
