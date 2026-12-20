@@ -65,8 +65,20 @@ def main() -> int:
         record("Phase 4 · Document Upload & Embed", doc.status_code == 201 and doc.json()["status"] == "indexed")
         doc_id = doc.json()["id"]
 
-        rag = client.post("/knowledge/query", json={"workspace_id": ws_id, "question": "refund window?"}, headers=headers)
-        record("Phase 4 · Cited RAG Q&A", rag.status_code == 200 and len(rag.json()["sources"]) >= 1)
+        rag = client.post(
+            "/knowledge/query",
+            json={
+                "workspace_id": ws_id,
+                "question": "refund window?",
+                "provider": "simulator",
+                "model": "omnimind-sim-v1",
+            },
+            headers=headers,
+        )
+        record(
+            "Phase 4 · Cited RAG Q&A + Verification",
+            rag.status_code == 200 and len(rag.json()["sources"]) >= 1 and "verification" in rag.json(),
+        )
 
         # 5. Prompt Studio
         pt = client.post(
@@ -93,6 +105,8 @@ def main() -> int:
                 "workspace_id": ws_id,
                 "name": "Smoke Agent",
                 "role_type": "report",
+                "provider": "simulator",
+                "model": "omnimind-sim-v1",
                 "allowed_tools": ["calculate", "draft_report"],
                 "require_approval": True,
             },
@@ -145,11 +159,28 @@ def main() -> int:
         mon = client.get(f"/monitoring/usage?workspace_id={ws_id}", headers=headers)
         record("Phase 11 · Monitoring Telemetry", mon.status_code == 200 and mon.json()["total_requests"] >= 2)
 
-        # 12. Security headers & Cleanup
+        # 12. Security headers & Core Engine Lab
         record(
             "Phase 12 · Security Headers",
             r.headers.get("x-content-type-options") == "nosniff" and r.headers.get("x-frame-options") == "DENY",
         )
+        eng = client.post(
+            "/engine/harness/run",
+            json={
+                "workspace_id": ws_id,
+                "prompt": "Summarize OmniMind security controls.",
+                "provider": "simulator",
+                "model": "omnimind-sim-v1",
+                "use_semantic_cache": False,
+                "enable_cove": True,
+            },
+            headers=headers,
+        )
+        record("Core Engine · 5-Layer Harness Run", eng.status_code == 200 and eng.json()["allowed"] is True)
+        opt = client.get(f"/engine/optimization/overview?workspace_id={ws_id}", headers=headers)
+        record("Core Engine · Optimization Overview", opt.status_code == 200 and "quantization" in opt.json())
+        rsi = client.get(f"/engine/rsi/overview?workspace_id={ws_id}", headers=headers)
+        record("Core Engine · RSI Overview", rsi.status_code == 200 and "analysis" in rsi.json())
         client.delete(f"/documents/{doc_id}", headers=headers)
         client.delete(f"/datasets/{ds_id}", headers=headers)
         client.delete(f"/prompts/{pt_id}", headers=headers)
