@@ -93,7 +93,7 @@ class OllamaProvider(LLMProvider):
     ) -> LLMResult:
         start = time.perf_counter()
         target_model = model or self._settings.ollama_default_model
-        payload = {
+        payload: dict[str, object] = {
             "model": target_model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "stream": False,
@@ -103,6 +103,8 @@ class OllamaProvider(LLMProvider):
                 "num_ctx": self._settings.ollama_num_ctx,
             },
         }
+        if self._settings.ollama_think is not None:
+            payload["think"] = self._settings.ollama_think
         try:
             async with httpx.AsyncClient(
                 timeout=self._settings.llm_request_timeout_seconds
@@ -141,7 +143,7 @@ class OllamaProvider(LLMProvider):
         max_tokens: int = 1024,
     ) -> AsyncIterator[LLMStreamChunk]:
         target_model = model or self._settings.ollama_default_model
-        payload = {
+        payload: dict[str, object] = {
             "model": target_model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "stream": True,
@@ -151,6 +153,8 @@ class OllamaProvider(LLMProvider):
                 "num_ctx": self._settings.ollama_num_ctx,
             },
         }
+        if self._settings.ollama_think is not None:
+            payload["think"] = self._settings.ollama_think
         full_text: list[str] = []
         try:
             async with httpx.AsyncClient(

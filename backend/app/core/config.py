@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_default_model: str = "qwen3:4b"
     ollama_num_ctx: int = 4096
+    ollama_think: bool | None = None
     hf_api_token: str = ""
     hf_default_model: str = "Qwen/Qwen2.5-7B-Instruct"
     optional_api_base_url: str = ""

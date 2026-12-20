@@ -58,6 +58,7 @@ def test_ollama_generate_and_stream_pass_num_ctx_4096():
 
     assert res.content == "ok"
     assert captured_payloads[0]["options"]["num_ctx"] == 4096
+    assert "think" not in captured_payloads[0]
 
     # Verify streaming payload also includes num_ctx
     stream_payloads = []
@@ -101,3 +102,4 @@ def test_ollama_generate_and_stream_pass_num_ctx_4096():
     assert chunks[0].delta == "hi"
     assert chunks[-1].done is True
     assert stream_payloads[0]["options"]["num_ctx"] == 4096
+    assert "think" not in stream_payloads[0]
